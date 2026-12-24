@@ -10,61 +10,78 @@ services:
       - caddy-data:/data
       - caddy-config:/config
 
-  sshd:
-    build:
-      context: .
-      dockerfile_inline: |
-        FROM alpine:3.21
-        RUN apk add --no-cache openssh-server \
-         && adduser -D -s /sbin/nologin tunnel \
-         && passwd -u tunnel \
-         && mkdir -p /home/tunnel/.ssh \
-         && chown -R tunnel:tunnel /home/tunnel
-        CMD ["sh", "-c", "ssh-keygen -t ed25519 -f /etc/ssh/keys/ssh_host_ed25519_key -N '' 2>/dev/null; exec /usr/sbin/sshd -D -e -f /etc/ssh/sshd_config"]
-    image: tunnel-sshd
+  frps:
+    image: fatedier/frps:v0.65.0
     restart: unless-stopped
     network_mode: host
     configs:
-      - source: sshd-config
-        target: /etc/ssh/sshd_config
-      - source: authorized-keys
-        target: /home/tunnel/.ssh/authorized_keys
-    volumes:
-      - sshd-hostkeys:/etc/ssh/keys
+      - source: frps-toml
+        target: /etc/frp/frps.toml
+    command: -c /etc/frp/frps.toml
+
+  ask:
+    image: python:3-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      EXTRA_DOMAINS: "app.example.com"  # *.home以外で証明書を許可する名前（カンマ区切り）
+    configs:
+      - source: ask-py
+        target: /ask.py
+    command: python /ask.py
 
 configs:
   caddyfile:
     content: |
       {
       	on_demand_tls {
-      		ask http://127.0.0.1:18081/ask
+      		ask http://127.0.0.1:18083/ask
       	}
       }
 
-      *.home.example.com {
+      # 既定は素通し。basic認証やIP制限は名前ごとに明示的に書く
+      app.example.com, *.home.example.com {
       	tls {
       		on_demand
       	}
-      	reverse_proxy 127.0.0.1:18081
+      	reverse_proxy 127.0.0.1:18082
       }
-  sshd-config:
+
+      # secret.home.example.com {
+      # 	basic_auth {
+      # 		user $2a$14$...
+      # 	}
+      # 	@denied not remote_ip 203.0.113.0/24
+      # 	respond @denied 403
+      # 	tls {
+      # 		on_demand
+      # 	}
+      # 	reverse_proxy 127.0.0.1:18082
+      # }
+  frps-toml:
     content: |
-      Port 22222
-      HostKey /etc/ssh/keys/ssh_host_ed25519_key
-      PasswordAuthentication no
-      PubkeyAuthentication yes
-      AllowUsers tunnel
-      AllowTcpForwarding remote
-      GatewayPorts clientspecified
-      X11Forwarding no
-      PermitTTY no
-      AllowAgentForwarding no
-      StrictModes no
-  authorized-keys:
+      bindPort = 27000
+      vhostHTTPPort = 18082
+      subDomainHost = "home.example.com"
+      auth.method = "token"
+      auth.token = "CHANGE_ME"
+      allowPorts = [{ single = 25565 }]
+  ask-py:
     content: |
-      restrict,port-forwarding,permitlisten="127.0.0.1:18081",permitlisten="*:25565" ssh-ed25519 AAAA... home-tunnel
+      import os
+      from http.server import BaseHTTPRequestHandler, HTTPServer
+      from urllib.parse import urlparse, parse_qs
+      class H(BaseHTTPRequestHandler):
+          def do_GET(self):
+              d = parse_qs(urlparse(self.path).query).get('domain', [''])[0]
+              extra = os.environ.get('EXTRA_DOMAINS','').split(',')
+              ok = d.endswith('.home.example.com') or d in extra
+              self.send_response(200 if ok else 403)
+              self.end_headers()
+          def log_message(self, *a):
+              pass
+      HTTPServer(('127.0.0.1', 18083), H).serve_forever()
 
 volumes:
   caddy-data:
   caddy-config:
-  sshd-hostkeys:
