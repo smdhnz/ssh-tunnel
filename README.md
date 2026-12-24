@@ -78,9 +78,7 @@ mkdir -p ~/servers
 cd ~/servers && docker compose up -d --build
 ```
 
-sshdのホスト鍵は初回にボリュームへ自動生成される。
-（生成されない場合は `docker compose exec sshd ssh-keygen -A` の代わりに、
-ボリューム `servers_sshd-hostkeys` へ ed25519 鍵を置く）
+sshdのホスト鍵は初回起動時にボリュームへ自動生成される。
 
 ### 4. アプリを公開する
 

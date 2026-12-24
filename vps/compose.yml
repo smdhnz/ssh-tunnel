@@ -20,7 +20,7 @@ services:
          && passwd -u tunnel \
          && mkdir -p /home/tunnel/.ssh \
          && chown -R tunnel:tunnel /home/tunnel
-        CMD ["/usr/sbin/sshd", "-D", "-e", "-f", "/etc/ssh/sshd_config"]
+        CMD ["sh", "-c", "ssh-keygen -t ed25519 -f /etc/ssh/keys/ssh_host_ed25519_key -N '' 2>/dev/null; exec /usr/sbin/sshd -D -e -f /etc/ssh/sshd_config"]
     image: tunnel-sshd
     restart: unless-stopped
     network_mode: host
