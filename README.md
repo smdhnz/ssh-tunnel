@@ -63,8 +63,22 @@ cd ~/servers && docker compose up -d
 ### 4. 自宅側（アプリ公開）
 
 公開したいアプリの compose に、`home/app-compose.example.yml` の
-`tunnel` サービスと `configs:` を追記する。`FRP_TOKEN` と名前・ポートを
-自分のものに置き換えて `docker compose up -d` すれば公開される。
+`tunnel` サービスを追記するだけ。入れるのは名前・転送先・トークンの3つ。
+
+```yaml
+  tunnel:
+    image: ghcr.io/smdhnz/frp-tunnel-client:latest
+    restart: always
+    depends_on: [app]
+    environment:
+      NAME: app
+      TARGET: app:3000
+      TOKEN: "CHANGE_ME"
+```
+
+これで `https://app.example.com` で公開される。TCP公開は `TYPE: tcp` を足すだけ。
+クライアントイメージは `client/` の薄いラッパー（環境変数から frpc 設定を生成）で、
+GitHub Actions が GHCR へ公開している。
 
 ## セキュリティ
 

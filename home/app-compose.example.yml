@@ -3,40 +3,24 @@ services:
     image: my-app
     restart: always
 
-  # 公開はこの tunnel サービスを追記するだけ。gatewayも共通ネットワークも不要
+  # 公開はこの tunnel サービスを追記するだけ（https://app.example.com）
   tunnel:
-    image: fatedier/frpc:v0.65.0
+    image: ghcr.io/smdhnz/frp-tunnel-client:latest
     restart: always
-    depends_on:
-      - app
+    depends_on: [app]
     environment:
-      FRP_TOKEN: "CHANGE_ME"
-    configs:
-      - source: frpc-toml
-        target: /etc/frp/frpc.toml
-    command: -c /etc/frp/frpc.toml
+      NAME: app            # サブドメインになる
+      TARGET: app:3000     # 転送先
+      TOKEN: "CHANGE_ME"
+      # SERVER: tunnel.example.com:27000  # 既定は tunnel.fumiya.dev:27000
 
-configs:
-  frpc-toml:
-    content: |
-      serverAddr = "tunnel.example.com"
-      serverPort = 27000
-      auth.method = "token"
-      auth.token = "{{ .Envs.FRP_TOKEN }}"
-      transport.tls.enable = true
-
-      # https://app.example.com で公開
-      [[proxies]]
-      name = "app"
-      type = "http"
-      localIP = "app"
-      localPort = 3000
-      subdomain = "app"
-
-      # TCP公開（Minecraft等）
-      # [[proxies]]
-      # name = "minecraft"
-      # type = "tcp"
-      # localIP = "app"
-      # localPort = 25565
-      # remotePort = 25565
+  # TCP公開（Minecraft等）は TYPE と TARGET を変えるだけ
+  # tunnel:
+  #   image: ghcr.io/smdhnz/frp-tunnel-client:latest
+  #   restart: always
+  #   depends_on: [app]
+  #   environment:
+  #     NAME: minecraft
+  #     TYPE: tcp
+  #     TARGET: app:25565
+  #     TOKEN: "CHANGE_ME"
