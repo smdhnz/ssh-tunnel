@@ -12,8 +12,9 @@
 
 - VPS側は compose.yml 1枚（Caddy＋frps＋証明書許可のask）
 - 自宅側にgatewayは無い。公開したいアプリの compose に frpc サイドカーを追記するだけ
-- アプリ追加時にVPSもDNSも触らない。名前は `customDomains` で任意（`app.example.com` 等）、
-  `subdomain` 指定なら `photos.home.example.com` 形式
+- アプリ追加時にVPSもDNSも触らない。`subdomain = "photos"` と書けば
+  `photos.example.com` で公開される（`*.example.com` が全部受け皿）。
+  既存の名前とぶつかれば frp がエラーを出す
 - basic認証・IP制限は、VPS側Caddyfileに名前ごとに明示的に書いたときだけ効く。既定は素通し
 - 接続は自宅からVPSへ張るので、自宅の内向きポート開放は不要。固定IPも不要
 - UDPは不可（Minecraft Bedrock版など）
@@ -32,9 +33,8 @@
 
 | 名前 | 種別 | 値 | 用途 |
 |---|---|---|---|
-| `*.home` | A | VPSのIP | サブドメイン公開（`photos.home.example.com` 等） |
+| `*` | A | VPSのIP | サブドメイン公開（`photos.example.com` 等） |
 | `tunnel` | A | VPSのIP | frp接続先の名前（`tunnel.example.com`） |
-| 公開名（例 `app`） | A | VPSのIP | `customDomains` で任意の名前を使う場合 |
 
 - VPSのファイアウォールで 80 / 443（HTTP公開）、27000（frp）、
   TCP公開するポート（例 25565）が開いていることを確認する
@@ -70,7 +70,7 @@ cd ~/servers && docker compose up -d
 
 - frpc↔frps間はTLS＋トークン認証。トークンが無いクライアントは登録できない
 - TCPで公開できるポートは frps の `allowPorts` で制限する
-- 証明書のon-demand取得は ask が `*.home.example.com` と
+- 証明書のon-demand取得は ask が `*.example.com` と
   `EXTRA_DOMAINS` の名前だけに許可する（第三者のドメインで発行させない）
 - イメージは公式（fatedier/frps・frpc）のバージョン固定を使う
 

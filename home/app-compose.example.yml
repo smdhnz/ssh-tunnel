@@ -25,21 +25,13 @@ configs:
       auth.token = "{{ .Envs.FRP_TOKEN }}"
       transport.tls.enable = true
 
-      # https://app.example.com で公開（任意の名前）
+      # https://app.example.com で公開
       [[proxies]]
       name = "app"
       type = "http"
       localIP = "app"
       localPort = 3000
-      customDomains = ["app.example.com"]
-
-      # https://photos.home.example.com で公開（サブドメイン指定）
-      # [[proxies]]
-      # name = "photos"
-      # type = "http"
-      # localIP = "app"
-      # localPort = 3000
-      # subdomain = "photos"
+      subdomain = "app"
 
       # TCP公開（Minecraft等）
       # [[proxies]]

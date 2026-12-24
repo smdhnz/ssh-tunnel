@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
     network_mode: host
     environment:
-      EXTRA_DOMAINS: "app.example.com"  # *.home以外で証明書を許可する名前（カンマ区切り）
+      EXTRA_DOMAINS: ""  # *以外で証明書を許可する名前（カンマ区切り）
     configs:
       - source: ask-py
         target: /ask.py
@@ -40,14 +40,14 @@ configs:
       }
 
       # 既定は素通し。basic認証やIP制限は名前ごとに明示的に書く
-      app.example.com, *.home.example.com {
+      *.example.com {
       	tls {
       		on_demand
       	}
       	reverse_proxy 127.0.0.1:18082
       }
 
-      # secret.home.example.com {
+      # secret.example.com {
       # 	basic_auth {
       # 		user $2a$14$...
       # 	}
@@ -62,7 +62,7 @@ configs:
     content: |
       bindPort = 27000
       vhostHTTPPort = 18082
-      subDomainHost = "home.example.com"
+      subDomainHost = "example.com"
       auth.method = "token"
       auth.token = "CHANGE_ME"
       allowPorts = [{ single = 25565 }]
@@ -75,7 +75,7 @@ configs:
           def do_GET(self):
               d = parse_qs(urlparse(self.path).query).get('domain', [''])[0]
               extra = os.environ.get('EXTRA_DOMAINS','').split(',')
-              ok = d.endswith('.home.example.com') or d in extra
+              ok = d.endswith('.example.com') or d in extra
               self.send_response(200 if ok else 403)
               self.end_headers()
           def log_message(self, *a):
