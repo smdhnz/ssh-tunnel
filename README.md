@@ -8,16 +8,7 @@
 
 ## 構成
 
-```mermaid
-flowchart LR
-    visitor[訪問者] -->|HTTPS| caddy[Caddy<br/>VPS compose]
-    caddy -->|127.0.0.1:18082| frps[frps<br/>VPS compose :27000]
-    frps -->|frpトンネル<br/>自宅から張る| frpc[frpcサイドカー<br/>アプリcompose]
-    frpc --> app[公開アプリ]
-    player[マイクラ] -->|TCP 25565| frps
-    frps --> frpc2[frpcサイドカー<br/>mc-server compose]
-    frpc2 --> mc[Minecraftサーバー]
-```
+![構成図](diagram.svg)
 
 - VPS側は compose.yml 1枚（Caddy＋frps＋証明書許可のask）
 - 自宅側にgatewayは無い。公開したいアプリの compose に frpc サイドカーを追記するだけ

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" font-family="'Hiragino Sans','Noto Sans JP',sans-serif">
+  <rect width="960" height="520" rx="24" fill="#f7f5f0"/>
+  <text x="480" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#1c1a17">composeに追記するだけで、自宅サービスを公開</text>
+
+  <!-- VPS box -->
+  <rect x="330" y="90" width="300" height="340" rx="20" fill="#ffffff" stroke="#e3ded2"/>
+  <text x="480" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1a17">☁️ VPS（compose 1枚）</text>
+  <rect x="360" y="140" width="240" height="64" rx="14" fill="#eef4ff"/>
+  <text x="480" y="168" text-anchor="middle" font-size="16" font-weight="700" fill="#2456a6">🔒 Caddy</text>
+  <text x="480" y="190" text-anchor="middle" font-size="12" fill="#5a6472">HTTPS・証明書自動・認証/IP制限</text>
+  <rect x="360" y="224" width="240" height="64" rx="14" fill="#eaf7ee"/>
+  <text x="480" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#1e7a3c">🔀 frps</text>
+  <text x="480" y="274" text-anchor="middle" font-size="12" fill="#5a6472">名前・ポートで振り分け</text>
+  <rect x="360" y="308" width="240" height="52" rx="14" fill="#fdf3e3"/>
+  <text x="480" y="330" text-anchor="middle" font-size="14" font-weight="700" fill="#9a6a12">✅ ask</text>
+  <text x="480" y="350" text-anchor="middle" font-size="12" fill="#5a6472">証明書の発行許可判定</text>
+  <text x="480" y="408" text-anchor="middle" font-size="12" fill="#8a8378">設定は全部 compose.yml の中</text>
+
+  <!-- Home box -->
+  <rect x="680" y="90" width="250" height="340" rx="20" fill="#ffffff" stroke="#e3ded2"/>
+  <text x="805" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1a17">🏠 自宅サーバー</text>
+  <rect x="705" y="140" width="200" height="88" rx="14" fill="#f3efff"/>
+  <text x="805" y="170" text-anchor="middle" font-size="15" font-weight="700" fill="#5b3ea8">📦 アプリ compose</text>
+  <text x="805" y="194" text-anchor="middle" font-size="12" fill="#5a6472">app ＋ tunnel（frpc）</text>
+  <text x="805" y="214" text-anchor="middle" font-size="12" fill="#5a6472">追記するのはこれだけ</text>
+  <rect x="705" y="248" width="200" height="88" rx="14" fill="#f3efff"/>
+  <text x="805" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#5b3ea8">⛏️ mc-server compose</text>
+  <text x="805" y="302" text-anchor="middle" font-size="12" fill="#5a6472">server ＋ tunnel（frpc）</text>
+  <text x="805" y="322" text-anchor="middle" font-size="12" fill="#5a6472">TCP 25565</text>
+  <text x="805" y="408" text-anchor="middle" font-size="12" fill="#8a8378">gateway不要・ポート開放不要</text>
+
+  <!-- Visitors -->
+  <rect x="30" y="150" width="220" height="80" rx="16" fill="#ffffff" stroke="#e3ded2"/>
+  <text x="140" y="184" text-anchor="middle" font-size="16" font-weight="700" fill="#1c1a17">🌐 訪問者</text>
+  <text x="140" y="208" text-anchor="middle" font-size="12" fill="#5a6472">https://app.example.com</text>
+  <rect x="30" y="280" width="220" height="80" rx="16" fill="#ffffff" stroke="#e3ded2"/>
+  <text x="140" y="314" text-anchor="middle" font-size="16" font-weight="700" fill="#1c1a17">🎮 プレイヤー</text>
+  <text x="140" y="338" text-anchor="middle" font-size="12" fill="#5a6472">tunnel.example.com:25565</text>
+
+  <!-- Arrows -->
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8a8378"/>
+    </marker>
+  </defs>
+  <line x1="250" y1="190" x2="325" y2="175" stroke="#8a8378" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="287" y="172" text-anchor="middle" font-size="11" fill="#8a8378">HTTPS</text>
+  <line x1="250" y1="320" x2="325" y2="265" stroke="#8a8378" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="275" y="300" text-anchor="middle" font-size="11" fill="#8a8378">TCP</text>
+  <line x1="480" y1="204" x2="480" y2="220" stroke="#8a8378" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M630 256 C 660 256, 660 200, 700 190" fill="none" stroke="#1e7a3c" stroke-width="2.5" marker-end="url(#ah)"/>
+  <path d="M630 272 C 660 272, 660 300, 700 296" fill="none" stroke="#1e7a3c" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="655" y="150" text-anchor="middle" font-size="11" fill="#1e7a3c">frpトンネル</text>
+  <text x="655" y="166" text-anchor="middle" font-size="11" fill="#1e7a3c">（自宅から張る）</text>
+
+  <text x="480" y="478" text-anchor="middle" font-size="13" fill="#5a6472">アプリ追加時にVPSもDNSも触らない。basic認証・IP制限はVPS側に明示した名前だけ。</text>
+</svg>
