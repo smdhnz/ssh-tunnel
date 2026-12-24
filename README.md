@@ -61,20 +61,25 @@ SSHは「誰としてログインするか」が必須。管理用ユーザー�
 ### 2. 自宅側（gateway）
 
 ```bash
+git clone https://github.com/smdhnz/ssh-tunnel.git
 ssh-keygen -t ed25519 -f ~/.ssh/tunnel_ed25519 -N ""
 mkdir -p ~/servers/gateway
-# home/gateway-compose.yml を ~/servers/gateway/compose.yml に置き、
-# example.com を自分のドメインに置き換えてから
+cp ssh-tunnel/home/gateway-compose.yml ~/servers/gateway/compose.yml
+sed -i 's/example\.com/your-domain.example/g' ~/servers/gateway/compose.yml
 cd ~/servers/gateway && docker compose up -d
 ```
+
+`*.home` 配下以外の名前（例 `app.example.com`）も公開したい場合は、
+gateway compose の ask サービスの `EXTRA_DOMAINS` にカンマ区切りで足す。
 
 ### 3. VPS側
 
 ```bash
+git clone https://github.com/smdhnz/ssh-tunnel.git
 mkdir -p ~/servers
-# vps/compose.yml を ~/servers/compose.yml に置き、
-# example.com を自分のドメインに、authorized-keys の公開鍵を
-# 自宅の ~/.ssh/tunnel_ed25519.pub の内容に置き換えてから
+cp ssh-tunnel/vps/compose.yml ~/servers/compose.yml
+sed -i 's/example\.com/your-domain.example/g' ~/servers/compose.yml
+# authorized-keys の公開鍵を、自宅の ~/.ssh/tunnel_ed25519.pub の内容に置き換える
 cd ~/servers && docker compose up -d --build
 ```
 
