@@ -35,6 +35,13 @@ SSHは「誰としてログインするか」が必須。管理用ユーザー�
 接続先の `tunnel@tunnel.example.com` は
 前半がVPS側のユーザー名、後半がVPSを指すDNS名。別物。
 
+## 前提
+
+- VPS 1台（Ubuntu想定、SSHでログインできること。月500円程度の最小構成で足りる）
+- 自宅サーバー（Docker / docker compose が動くこと）
+- 独自ドメインと、そのDNSを編集できる権限
+- 自宅の内向きポート開放は不要。固定IPも不要
+
 ## セットアップ
 
 ### 1. VPS側
@@ -69,8 +76,44 @@ tunnelサービスを足すだけ。アプリのホストポート公開は不�
 
 ### 3. DNS
 
-- 公開したいサブドメイン → VPS（CaddyがTLSを自動取得）
-- `tunnel.example.com` → VPS（SSH接続先の名前。IP直書き回避用）
+ドメインのDNS管理画面（レジストラやCloudflare、Vercelなど）で、
+次のAレコードを作る。値はどちらもVPSのIPv4アドレス。
+
+| 名前 | 種別 | 値 | 用途 |
+|---|---|---|---|
+| `app` | A | VPSのIP | 公開したいサービス（`app.example.com`） |
+| `tunnel` | A | VPSのIP | SSH接続先の名前（`tunnel.example.com`） |
+
+- 公開サービスを増やすときは、そのサブドメインのAレコードを同じVPSへ向けるだけ。
+  ワイルドカード（`*` → VPS）にしておくと、サブドメイン追加時のDNS作業が無くなる
+- TLS証明書はCaddyがLet's Encryptから自動取得する。事前準備は不要だが、
+  取得には「そのドメインがVPSを指している」ことが必要なので、DNSを先に済ませる
+- VPSのファイアウォールで 80 / 443（HTTP公開）と 22（SSH）、
+  TCP公開するポート（例 25565）が開いていることを確認する。
+  クラウド側のセキュリティグループがある場合はそちらも
+- 反映確認：`dig +short app.example.com A` がVPSのIPを返せばOK
+
+### 4. 動作確認
+
+```bash
+# 自宅側：tunnelコンテナが落ちずに常駐しているか
+docker compose ps
+docker compose logs tunnel
+
+# 外部から：公開URLが応答するか
+curl -I https://app.example.com/
+
+# TCP公開（Minecraft等）：ポートが開いているか
+nc -vz tunnel.example.com 25565
+```
+
+つながらないときは、順に切り分ける。
+
+1. DNSがVPSを指しているか（上のdig）
+2. VPSで待ち受けているか：`ss -tln | grep 18080`（VPS上）
+3. tunnelコンテナのログに認証エラーが出ていないか
+   （authorized_keysの `permitlisten` と `-R` のポートが揃っているか）
+4. Caddyのログ：`docker compose logs caddy`（VPS上、証明書取得の失敗など）
 
 ## 運用
 
