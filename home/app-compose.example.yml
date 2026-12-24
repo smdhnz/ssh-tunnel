@@ -1,0 +1,15 @@
+# 公開したいアプリの compose に足すのは labels と networks だけ。
+services:
+  app:
+    image: your-app
+    restart: always
+    labels:
+      caddy: http://app.home.example.com
+      caddy.reverse_proxy: "{{upstreams 3000}}"
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,70 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    network_mode: host
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+  sshd:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM alpine:3.21
+        RUN apk add --no-cache openssh-server \
+         && adduser -D -s /sbin/nologin tunnel \
+         && passwd -u tunnel \
+         && mkdir -p /home/tunnel/.ssh \
+         && chown -R tunnel:tunnel /home/tunnel
+        CMD ["/usr/sbin/sshd", "-D", "-e", "-f", "/etc/ssh/sshd_config"]
+    image: tunnel-sshd
+    restart: unless-stopped
+    network_mode: host
+    configs:
+      - source: sshd-config
+        target: /etc/ssh/sshd_config
+      - source: authorized-keys
+        target: /home/tunnel/.ssh/authorized_keys
+    volumes:
+      - sshd-hostkeys:/etc/ssh/keys
+
+configs:
+  caddyfile:
+    content: |
+      {
+      	on_demand_tls {
+      		ask http://127.0.0.1:18081/ask
+      	}
+      }
+
+      *.home.example.com {
+      	tls {
+      		on_demand
+      	}
+      	reverse_proxy 127.0.0.1:18081
+      }
+  sshd-config:
+    content: |
+      Port 22222
+      HostKey /etc/ssh/keys/ssh_host_ed25519_key
+      PasswordAuthentication no
+      PubkeyAuthentication yes
+      AllowUsers tunnel
+      AllowTcpForwarding remote
+      GatewayPorts clientspecified
+      X11Forwarding no
+      PermitTTY no
+      AllowAgentForwarding no
+      StrictModes no
+  authorized-keys:
+    content: |
+      restrict,port-forwarding,permitlisten="127.0.0.1:18081",permitlisten="*:25565" ssh-ed25519 AAAA... home-tunnel
+
+volumes:
+  caddy-data:
+  caddy-config:
+  sshd-hostkeys:
